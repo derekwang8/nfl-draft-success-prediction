@@ -1,0 +1,7 @@
+Model,Version,Average precision,ROC AUC
+Random Forest,Missing college = 'Unknown' (final models),0.315 ± 0.049,0.835 ± 0.022
+Random Forest,Missing college = most common college,0.315 ± 0.050,0.835 ± 0.022
+Random Forest,No college feature,0.313 ± 0.052,0.835 ± 0.023
+Gradient Boosting,Missing college = 'Unknown' (final models),0.305 ± 0.025,0.841 ± 0.016
+Gradient Boosting,Missing college = most common college,0.305 ± 0.025,0.841 ± 0.016
+Gradient Boosting,No college feature,0.299 ± 0.019,0.842 ± 0.015
