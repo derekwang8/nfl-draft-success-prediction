@@ -1,0 +1,6 @@
+Model,Notebook owner,Mean AP,AP SD,Mean ROC AUC,Mean recall (default cutoff),Chosen hyperparameters,Validation design,Source
+Random forest,Erik Huisman,0.3149,0.0491,0.8354,0.6736,"n_estimators: 500, max_depth: 15, max_features: 0.5, min_samples_leaf: 30, class_weight: balanced",Tuned and scored on the shared 5 folds,notebook2-ensemble.ipynb (RESULTS/ensemble_model_results.csv)
+Histogram gradient boosting,Erik Huisman,0.3047,0.0245,0.8413,0.7525,"learning_rate: 0.03, max_iter: 300, max_leaf_nodes: 7, min_samples_leaf: 100, l2_regularization: 50.0, class_weight: balanced",Tuned and scored on the shared 5 folds,notebook2-ensemble.ipynb (RESULTS/ensemble_model_results.csv)
+Penalized logistic regression,Derek Wang,0.2896,0.0427,0.8405,0.0,"C: 0.1, l1_ratio: 0.25, penalty: elasticnet",Nested CV: 3 inner folds in each shared outer fold,derek_logistic_regression_svm.ipynb (RESULTS/derek_logistic_svm_*.csv)
+PyTorch neural network,Henry You,0.2799,0.0436,0.8384,0.1306,"3 hidden layers of 4 tanh units, lr=0.0001, 50 epochs, batch=16",Tuned and scored on the shared 5 folds,norebook3-neural_network.ipynb (Parts III–IV)
+SVM,Derek Wang,0.2107,0.0306,0.7551,0.0345,"C: 0.1, gamma: scale, kernel: rbf",Nested CV: 3 inner folds in each shared outer fold,derek_logistic_regression_svm.ipynb (RESULTS/derek_logistic_svm_*.csv)
