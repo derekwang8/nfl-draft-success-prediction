@@ -6,11 +6,11 @@ How well do seven draft-day features identify NFL draft selections who later ave
 
 ## Repository contents
 
-This repository holds the data, the three individual modeling notebooks, the group's final reporting-set evaluation, the exported results and the final report. The three subsections below list the software used, map every file and record each member's modeling task.
+This repository holds the data, the descriptive analysis, the three individual modeling notebooks, the group's final reporting-set evaluation, the exported results and the final report. The three subsections below list the software used, map every file and record each member's modeling task.
 
 ### 1. Software and platform
 
-- **Python:** 3.13 is recommended. Each notebook records the version it ran with: ensemble methods 3.11.9, logistic regression and SVM 3.15.2, neural network 3.13.11 and final evaluation 3.13.18.
+- **Python:** 3.13 is recommended. Each notebook records the version it ran with: descriptive analysis 3.13.18, ensemble methods 3.11.9, logistic regression and SVM 3.15.2, neural network 3.13.11 and final evaluation 3.13.18.
 - **Jupyter:** JupyterLab, with all analysis in Jupyter notebooks (`.ipynb`).
 - **Packages:** pandas 2.3.3, NumPy 2.4.1, scikit-learn 1.8.0, Matplotlib 3.10.8, seaborn 0.13.2 and PyTorch 2.14.1, plus joblib 1.5.3 for the neural network's parallel folds. The ensemble notebook recorded NumPy 2.3.5 and Matplotlib 3.10.7.
 - **Operating system:** macOS (Apple silicon) for development. The notebooks use only cross-platform packages, and the final evaluation notebook was also executed on Linux with the package versions above.
@@ -31,7 +31,7 @@ nfl-draft-success-prediction/
 │   ├── development_set.csv                        # 5,642 selections for training and cross-validation
 │   └── reporting_set.csv                          # 1,411 reserved selections, used only in the final evaluation
 ├── NOTEBOOKS/
-│   ├── (descriptive analysis notebook)            # exploratory plots and summary statistics (to be added)
+│   ├── notebook1-descriptive_analysis.ipynb       # group: summary statistics and exploratory figures (development set)
 │   ├── notebook2-ensemble.ipynb                   # Erik: random forest and histogram gradient boosting
 │   ├── derek_logistic_regression_svm.ipynb        # Derek: penalized logistic regression and SVM
 │   ├── norebook3-neural_network.ipynb             # Henry: PyTorch neural network
@@ -51,11 +51,18 @@ nfl-draft-success-prediction/
 │   ├── neural_network_results.csv                 # selected network: settings and metrics *
 │   ├── neural_network_cv_results.csv              # all 243 network settings and epoch budgets *
 │   └── neural_network_results_by_round_group.csv  # network results for rounds 1–3 and 4–7 *
-└── OUTPUT/                                        # outputs of final_reporting_evaluation.ipynb
+└── OUTPUT/                                        # figures and tables saved by the descriptive and final evaluation notebooks
+    ├── descriptive_av_per_season.png              # descriptive analysis: distribution of AV per season
+    ├── descriptive_rate_by_round.png              # descriptive analysis: qualifying rate by draft round
+    ├── descriptive_rate_by_position.png           # descriptive analysis: qualifying rate by position
+    ├── descriptive_rate_by_year.png               # descriptive analysis: qualifying rate and career length by draft year
     ├── development_model_comparison.csv           # cross-validated comparison of the five models
+    ├── development_model_ap.png                   # final evaluation Figure 1: mean validation AP of the five models
+    ├── development_precision_recall.png           # final evaluation Figure 2: forest vs draft order, development out-of-fold
     ├── development_oof_by_round_group.csv         # random forest, development out-of-fold, by round group
+    ├── development_ap_by_round_group.png          # final evaluation Figure 3: development AP by round group
     ├── reporting_results_by_round_group.csv       # random forest on the reporting set, by round group
-    └── reporting_evaluation.png                   # reporting-set precision-recall curve, confusion matrix and AP by round
+    └── reporting_evaluation.png                   # final evaluation Figure 4: reporting-set precision-recall curve, confusion matrix and AP
 ```
 
 \* Taken from the saved outputs of the neural-network notebook without re-running it.
@@ -79,7 +86,7 @@ The binary outcome, `pro_bowl_level`, equals 1 when a player averages **at least
 ## Reproduce the notebooks
 
 1. Download or clone the repository with its folder structure intact. The notebooks expect `DATA/` one level above `NOTEBOOKS/`.
-2. Start Jupyter in `NOTEBOOKS/`, open each individual notebook and select **Restart Kernel and Run All Cells**. All three use five stratified validation folds shuffled with seed 42. The neural network trains one fold per CPU worker (about 14 minutes). The ensemble and logistic regression/SVM notebooks write CSV summaries to `RESULTS/`.
+2. Start Jupyter in `NOTEBOOKS/`. Run `notebook1-descriptive_analysis.ipynb` (a few seconds), then open each individual notebook and select **Restart Kernel and Run All Cells**. All three use five stratified validation folds shuffled with seed 42. The neural network trains one fold per CPU worker (about 14 minutes). The ensemble and logistic regression/SVM notebooks write CSV summaries to `RESULTS/`.
 3. Run `final_reporting_evaluation.ipynb` last (about one minute). It reads `RESULTS/`, refits the selected random forest on all development selections, scores the reporting set once and saves its tables and figure to `OUTPUT/`.
 
 ## Results
