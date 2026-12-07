@@ -2,103 +2,95 @@
 
 **DS 4021 · Group 04 · Henry You, Erik Huisman and Derek Wang**
 
-How well do seven draft-day features identify NFL draft selections who later average at least 6.5 Approximate Value (AV) per recorded season, and how does performance differ between early-round picks (rounds 1–3) and late-round picks (rounds 4–7)? AV is a proxy for a player's career contribution. The data cover the 1985–2015 drafts.
+How well do seven draft-day features identify NFL draft selections who later average at least 6.5 Approximate Value (AV) per recorded season, and how does performance differ between rounds 1–3 and rounds 4–7? AV is a proxy for a player's career contribution. The data cover the 1985–2015 drafts.
 
 ## Repository contents
 
-This repository holds the data, the descriptive analysis, the three individual modeling notebooks, the group's final reporting-set evaluation, the exported results and the final report. The three subsections below list the software used, map every file and record each member's modeling task.
+The repository holds the data, a descriptive analysis, the three individual modeling notebooks, the final reporting-set evaluation, the exported results and the final report. Sections 1–3 describe the software, map every file and list each member's modeling task.
 
-### 1. Software and platform
+### Section 1: Software and platform
 
-- **Python:** 3.13 is recommended. Each notebook records the version it ran with: descriptive analysis 3.13.18, ensemble methods 3.11.9, logistic regression and SVM 3.15.2, neural network 3.13.11 and final evaluation 3.13.18.
-- **Jupyter:** JupyterLab, with all analysis in Jupyter notebooks (`.ipynb`).
-- **Packages:** pandas 2.3.3, NumPy 2.4.1, scikit-learn 1.8.0, Matplotlib 3.10.8, seaborn 0.13.2 and PyTorch 2.14.1, plus joblib 1.5.3 for the neural network's parallel folds. The ensemble notebook recorded NumPy 2.3.5 and Matplotlib 3.10.7.
-- **Operating system:** macOS (Apple silicon) for development. The notebooks use only cross-platform packages, and the final evaluation notebook was also executed on Linux with the package versions above.
-
-Install the packages and JupyterLab in a new Python 3.13 environment with this command:
+- **Python:** 3.13 (recommended). The individual notebooks ran on Python 3.11.9 (ensemble), 3.15.2 (logistic regression and SVM) and 3.13.11 (neural network), and the descriptive and final evaluation notebooks on 3.13.18.
+- **Jupyter:** JupyterLab. All analysis is in Jupyter notebooks (`.ipynb`).
+- **Packages:** pandas 2.3.3, NumPy 2.4.1, scikit-learn 1.8.0, Matplotlib 3.10.8, seaborn 0.13.2, PyTorch 2.14.1 and joblib 1.5.3 (the ensemble notebook ran with NumPy 2.3.5 and Matplotlib 3.10.7).
+- **Operating system:** macOS (Apple silicon). The group notebooks were also run on Linux, and every package is cross-platform.
 
 ```bash
 python -m pip install jupyterlab torch==2.14.1 numpy==2.4.1 pandas==2.3.3 scikit-learn==1.8.0 joblib==1.5.3 matplotlib==3.10.8 seaborn==0.13.2
 ```
 
-### 2. Documentation map
+### Section 2: Map of the documentation
 
 ```
 nfl-draft-success-prediction/
 ├── README.md
-├── final_report.pdf                               # 1–2 page final report (to be added)
+├── final_report.pdf                               # final report, 1–2 pages (to be added)
 ├── DATA/
-│   ├── development_set.csv                        # 5,642 selections for training and cross-validation
-│   └── reporting_set.csv                          # 1,411 reserved selections, used only in the final evaluation
+│   ├── development_set.csv                        # training set: 5,642 selections
+│   └── reporting_set.csv                          # reporting set: 1,411 selections, final evaluation only
 ├── NOTEBOOKS/
-│   ├── notebook1-descriptive_analysis.ipynb       # group: summary statistics and exploratory figures (development set)
-│   ├── notebook2-ensemble.ipynb                   # Erik: random forest and histogram gradient boosting
+│   ├── notebook1-descriptive_analysis.ipynb       # group: descriptive analysis of the training set
+│   ├── notebook2-ensemble.ipynb                   # Erik: random forest and gradient boosting
 │   ├── derek_logistic_regression_svm.ipynb        # Derek: penalized logistic regression and SVM
 │   ├── norebook3-neural_network.ipynb             # Henry: PyTorch neural network
-│   └── final_reporting_evaluation.ipynb           # model comparison and final reporting-set evaluation
-├── RESULTS/                                       # cross-validation results from the individual notebooks
-│   ├── ensemble_model_results.csv                 # tuned random forest and gradient boosting: settings and metrics
-│   ├── rf_cv_results.csv                          # every random-forest setting tried
-│   ├── gb_cv_results.csv                          # every gradient-boosting setting tried
-│   ├── results_by_round_group.csv                 # ensemble results for rounds 1–3 and 4–12
-│   ├── college_robustness_check.csv               # ensemble sensitivity to missing-college handling
-│   ├── derek_logistic_svm_outer_fold_results.csv  # nested-CV scores for each outer fold
-│   ├── derek_logistic_svm_final_search.csv        # settings chosen on the full development set
-│   ├── derek_logistic_best_params_by_fold.csv     # logistic-regression settings for each outer fold
-│   ├── derek_svm_best_params_by_fold.csv          # SVM settings for each outer fold
+│   └── final_reporting_evaluation.ipynb           # group: model comparison and reporting-set evaluation
+├── RESULTS/                                       # cross-validation results of the individual notebooks
+│   ├── ensemble_model_results.csv                 # tuned random forest and gradient boosting
+│   ├── rf_cv_results.csv                          # all random-forest settings tried
+│   ├── gb_cv_results.csv                          # all gradient-boosting settings tried
+│   ├── results_by_round_group.csv                 # ensemble results by round group
+│   ├── college_robustness_check.csv               # ensemble check of missing-college handling
+│   ├── derek_logistic_svm_outer_fold_results.csv  # logistic regression and SVM scores per outer fold
+│   ├── derek_logistic_svm_final_search.csv        # logistic regression and SVM final settings
+│   ├── derek_logistic_best_params_by_fold.csv     # logistic-regression settings per outer fold
+│   ├── derek_svm_best_params_by_fold.csv          # SVM settings per outer fold
 │   ├── derek_logistic_oof_predictions.csv         # logistic-regression out-of-fold scores
 │   ├── derek_svm_oof_predictions.csv              # SVM out-of-fold scores
 │   ├── neural_network_results.csv                 # selected network: settings and metrics *
-│   ├── neural_network_cv_results.csv              # all 243 network settings and epoch budgets *
-│   └── neural_network_results_by_round_group.csv  # network results for rounds 1–3 and 4–7 *
-└── OUTPUT/                                        # figures and tables saved by the descriptive and final evaluation notebooks
-    ├── descriptive_av_per_season.png              # descriptive analysis: distribution of AV per season
-    ├── descriptive_rate_by_round.png              # descriptive analysis: qualifying rate by draft round
-    ├── descriptive_rate_by_position.png           # descriptive analysis: qualifying rate by position
-    ├── descriptive_rate_by_year.png               # descriptive analysis: qualifying rate and career length by draft year
-    ├── development_model_comparison.csv           # cross-validated comparison of the five models
-    ├── development_model_ap.png                   # final evaluation Figure 1: mean validation AP of the five models
-    ├── development_precision_recall.png           # final evaluation Figure 2: forest vs draft order, development out-of-fold
-    ├── development_oof_by_round_group.csv         # random forest, development out-of-fold, by round group
-    ├── development_ap_by_round_group.png          # final evaluation Figure 3: development AP by round group
-    ├── reporting_results_by_round_group.csv       # random forest on the reporting set, by round group
-    └── reporting_evaluation.png                   # final evaluation Figure 4: reporting-set precision-recall curve, confusion matrix and AP
+│   ├── neural_network_cv_results.csv              # all network settings tried *
+│   └── neural_network_results_by_round_group.csv  # network results by round group *
+└── OUTPUT/                                        # figures and tables from the group notebooks
+    ├── descriptive_av_per_season.png              # descriptive: distribution of AV per season
+    ├── descriptive_rate_by_round.png              # descriptive: qualifying rate by round
+    ├── descriptive_rate_by_position.png           # descriptive: qualifying rate by position
+    ├── descriptive_rate_by_year.png               # descriptive: qualifying rate by draft year
+    ├── development_model_comparison.csv           # evaluation Table 1: five-model comparison
+    ├── development_model_ap.png                   # evaluation Figure 1: mean AP by model
+    ├── development_precision_recall.png           # evaluation Figure 2: precision-recall curves
+    ├── development_oof_by_round_group.csv         # evaluation Table 2: forest by round group (training set)
+    ├── development_ap_by_round_group.png          # evaluation Figure 3: AP by round group (training set)
+    ├── reporting_results_by_round_group.csv       # evaluation Table 3: forest by round group (reporting set)
+    └── reporting_evaluation.png                   # evaluation Figure 4: reporting-set results
 ```
 
-\* Taken from the saved outputs of the neural-network notebook without re-running it.
+\* Taken from the saved outputs of the neural-network notebook.
 
-### 3. Group member responsibilities
+### Section 3: Group member responsibilities
 
-| Group member | Assigned modeling task | Individual notebook |
+| Group member | Assigned modeling task (group of three) | Individual notebook |
 | --- | --- | --- |
-| Henry You | Feedforward neural network implemented and trained in PyTorch | [Neural network](NOTEBOOKS/norebook3-neural_network.ipynb) |
-| Erik Huisman | Random Forest (bagging) and Histogram Gradient Boosting (boosting) | [Ensemble methods](NOTEBOOKS/notebook2-ensemble.ipynb) |
-| Derek Wang | Penalized logistic regression and support vector machine (SVM) | [Logistic Regression and SVM](NOTEBOOKS/derek_logistic_regression_svm.ipynb) |
+| Derek Wang | Student 1: penalized logistic regression (L1, L2 and elastic net) and a support vector machine | [derek_logistic_regression_svm.ipynb](NOTEBOOKS/derek_logistic_regression_svm.ipynb) |
+| Erik Huisman | Student 2: random forest (bagging) and histogram gradient boosting (boosting) | [notebook2-ensemble.ipynb](NOTEBOOKS/notebook2-ensemble.ipynb) |
+| Henry You | Student 3: feedforward neural network implemented and trained in PyTorch | [norebook3-neural_network.ipynb](NOTEBOOKS/norebook3-neural_network.ipynb) |
 
-## Data and target
+## Data
 
-Ulrik Thyge Pedersen's *NFL Draft 1985–2015* contains 8,435 draft selections and 34 original variables. The group excluded 1,382 selections with missing career AV (`carav`) before splitting the remaining 7,053 selections into 5,642 development records and 1,411 reporting records. [Original dataset on Kaggle](https://www.kaggle.com/datasets/ulrikthygepedersen/nfl-draft-1985-2015)
+Ulrik Thyge Pedersen's [*NFL Draft 1985–2015*](https://www.kaggle.com/datasets/ulrikthygepedersen/nfl-draft-1985-2015) contains 8,435 selections. After 1,382 selections with missing career AV were removed, the remaining 7,053 were split into a training (development) set of 5,642 and a reporting set of 1,411. The outcome, `pro_bowl_level`, is 1 when a player averages at least 6.5 AV per recorded season (291 training players, 5.16%). The reporting set is the November 23 version verified by the instructor. The final evaluation applies the training set's college and 6.5-label corrections to it in memory.
 
-The binary outcome, `pro_bowl_level`, equals 1 when a player averages **at least 6.5 AV per recorded season** (exactly 6.5 counts). It applies to 291 development selections (5.16%). The inputs are draft year, round, overall pick, age, position, drafting team and college. The three individual notebooks use only the development set.
+## How to reproduce
 
-`DATA/reporting_set.csv` is the November 23 version verified by the instructor (commit `430d74c`). That version still stores some pre-1994 colleges in the sacks column (`sk`) and labels players at 8 AV. The final evaluation notebook corrects both in memory with the same rules used for the development set, and it never changes the file.
-
-## Reproduce the notebooks
-
-1. Download or clone the repository with its folder structure intact. The notebooks expect `DATA/` one level above `NOTEBOOKS/`.
-2. Start Jupyter in `NOTEBOOKS/`. Run `notebook1-descriptive_analysis.ipynb` (a few seconds), then open each individual notebook and select **Restart Kernel and Run All Cells**. All three use five stratified validation folds shuffled with seed 42. The neural network trains one fold per CPU worker (about 14 minutes). The ensemble and logistic regression/SVM notebooks write CSV summaries to `RESULTS/`.
-3. Run `final_reporting_evaluation.ipynb` last (about one minute). It reads `RESULTS/`, refits the selected random forest on all development selections, scores the reporting set once and saves its tables and figure to `OUTPUT/`.
+1. Clone the repository and start Jupyter in `NOTEBOOKS/`. The notebooks read `../DATA/`.
+2. Run `notebook1-descriptive_analysis.ipynb`, then each individual notebook with **Restart Kernel and Run All Cells**. The neural network takes about 14 minutes.
+3. Run `final_reporting_evaluation.ipynb` last (about one minute). It saves its tables and figures to `OUTPUT/`.
 
 ## Results
 
-Development results are means across the same five validation folds; Derek's are outer-fold means from nested cross-validation. Average precision (AP) is the selection metric because only 5.16% of development selections qualify.
+| Model | Mean CV average precision | Mean CV ROC AUC |
+| --- | ---: | ---: |
+| Random forest | 0.3149 | 0.8354 |
+| Histogram gradient boosting | 0.3047 | 0.8413 |
+| Penalized logistic regression | 0.2896 | 0.8405 |
+| PyTorch neural network | 0.2799 | 0.8384 |
+| Support vector machine | 0.2107 | 0.7551 |
 
-| Model | Mean AP | Mean ROC AUC | Mean recall (default cutoff) |
-| --- | ---: | ---: | ---: |
-| Random Forest | 0.3149 | 0.8354 | 0.6736 |
-| Histogram Gradient Boosting | 0.3047 | 0.8413 | 0.7525 |
-| Penalized Logistic Regression | 0.2896 | 0.8405 | 0.0000 |
-| PyTorch neural network | 0.2799 | 0.8384 | 0.1306 |
-| Support Vector Machine (SVM) | 0.2107 | 0.7551 | 0.0345 |
-
-The random forest had the highest mean AP and was selected. On the 1,411 reporting selections (77 qualifiers, 5.5%), it reached AP 0.370, against 0.315 for ranking by draft order alone, and ROC AUC 0.891. At a 0.50 cutoff it found 66 of the 77 qualifiers, with precision 0.228. It found 65 of the 73 qualifiers from rounds 1–3. Rounds 4–7 had only 4 qualifiers, and it found 1 of them. Full tables are in `OUTPUT/`.
+The random forest had the highest mean cross-validated average precision (AP) and was selected. On the reporting set it reached AP 0.370, against 0.315 for ranking by draft order alone. At a 0.50 cutoff it found 66 of the 77 qualifiers, 65 of them from rounds 1–3.
